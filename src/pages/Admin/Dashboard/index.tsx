@@ -95,9 +95,7 @@ function Dashboard() {
 
     if (error) {
       console.log(error);
-
       erro("Erro ao buscar agendamentos.");
-
       return;
     }
 
@@ -118,9 +116,7 @@ function Dashboard() {
 
     if (error) {
       console.log(error);
-
       erro("Erro ao buscar faturamento.");
-
       return;
     }
 
@@ -135,11 +131,9 @@ function Dashboard() {
 
   function mudarData(dias: number) {
     const data = new Date(`${dataSelecionada}T12:00:00`);
-
     data.setDate(data.getDate() + dias);
 
     const novaData = data.toISOString().split("T")[0];
-
     setDataSelecionada(novaData);
   }
 
@@ -149,7 +143,6 @@ function Dashboard() {
 
   function formatarData(data: string) {
     const [ano, mes, dia] = data.split("-");
-
     return `${dia}/${mes}/${ano}`;
   }
 
@@ -159,7 +152,6 @@ function Dashboard() {
 
   function horarioParaMinutos(horario: string) {
     const [hora, minuto] = horario.split(":").map(Number);
-
     return hora * 60 + minuto;
   }
 
@@ -191,15 +183,12 @@ function Dashboard() {
 
     if (!servico) {
       setHorariosDisponiveis([]);
-
       return;
     }
 
     const duracao = Number(servico.duracao.replace("min", "").trim());
 
-    // --------------------------------------------
     // AGENDAMENTOS
-    // --------------------------------------------
 
     const { data: agendamentosDoDia, error } = await supabase
       .from("agendamentos")
@@ -209,15 +198,11 @@ function Dashboard() {
 
     if (error) {
       console.log(error);
-
       erro("Erro ao verificar horários.");
-
       return;
     }
 
-    // --------------------------------------------
     // BLOQUEIOS
-    // --------------------------------------------
 
     const { data: bloqueios, error: erroBloqueios } = await supabase
       .from("dias_bloqueados")
@@ -226,9 +211,7 @@ function Dashboard() {
 
     if (erroBloqueios) {
       console.log(erroBloqueios);
-
       erro("Erro ao verificar bloqueios.");
-
       return;
     }
 
@@ -237,24 +220,19 @@ function Dashboard() {
 
     const bloqueiosDoDia = (bloqueios || []) as DiaBloqueado[];
 
-    // --------------------------------------------
     // DIA DA SEMANA
-    // --------------------------------------------
 
     const dia = new Date(`${dataSelecionada}T12:00:00`);
-
     const diaDaSemana = dia.getDay();
 
     // Domingo fechado
+
     if (diaDaSemana === 0) {
       setHorariosDisponiveis([]);
-
       return;
     }
 
-    // --------------------------------------------
     // DIA INTEIRO BLOQUEADO
-    // --------------------------------------------
 
     const diaInteiroBloqueado = bloqueiosDoDia.some(
       (bloqueio) => !bloqueio.hora_inicio && !bloqueio.hora_fim,
@@ -262,56 +240,43 @@ function Dashboard() {
 
     if (diaInteiroBloqueado) {
       setHorariosDisponiveis([]);
-
       return;
     }
 
-    // --------------------------------------------
     // HORÁRIO ATUAL
-    // --------------------------------------------
 
     const agora = new Date();
-
     const hoje = dataSelecionada === agora.toISOString().split("T")[0];
-
     const minutosAgora = agora.getHours() * 60 + agora.getMinutes();
 
-    // --------------------------------------------
     // FILTRO DOS HORÁRIOS
-    // --------------------------------------------
 
     const disponiveis = horarios.filter((horario) => {
       const inicio = horarioParaMinutos(horario);
-
       const fim = inicio + duracao;
 
       // Não permite horários passados
-      // quando for hoje
+
       if (hoje && inicio <= minutosAgora) {
         return false;
       }
 
-      // Limite de funcionamento
-      // 18:30
+      // Limite de funcionamento: 18h30
+
       if (fim > 18 * 60 + 30) {
         return false;
       }
 
-      // ----------------------------------------
       // ALMOÇO
-      // ----------------------------------------
 
       const inicioAlmoco = 12 * 60;
-
       const fimAlmoco = diaDaSemana === 6 ? 13 * 60 + 30 : 14 * 60;
 
       if (intervaloConflita(inicio, fim, inicioAlmoco, fimAlmoco)) {
         return false;
       }
 
-      // ----------------------------------------
       // AGENDAMENTOS EXISTENTES
-      // ----------------------------------------
 
       const conflitoAgendamento = agendamentosExistentes.some((agendamento) => {
         const inicioExistente = horarioParaMinutos(agendamento.horario);
@@ -328,9 +293,7 @@ function Dashboard() {
         return false;
       }
 
-      // ----------------------------------------
       // BLOQUEIOS
-      // ----------------------------------------
 
       const conflitoBloqueio = bloqueiosDoDia.some((bloqueio) => {
         if (!bloqueio.hora_inicio || !bloqueio.hora_fim) {
@@ -338,7 +301,6 @@ function Dashboard() {
         }
 
         const inicioBloqueio = horarioParaMinutos(bloqueio.hora_inicio);
-
         const fimBloqueio = horarioParaMinutos(bloqueio.hora_fim);
 
         return intervaloConflita(inicio, fim, inicioBloqueio, fimBloqueio);
@@ -368,7 +330,6 @@ function Dashboard() {
     setServicoEncaixe("");
     setHorarioEncaixe("");
     setHorariosDisponiveis([]);
-
     setMostrarEncaixe(true);
   }
 
@@ -378,7 +339,6 @@ function Dashboard() {
 
   function fecharEncaixe() {
     setMostrarEncaixe(false);
-
     setNomeEncaixe("");
     setTelefoneEncaixe("");
     setServicoEncaixe("");
@@ -393,19 +353,16 @@ function Dashboard() {
   async function criarEncaixe() {
     if (!nomeEncaixe.trim()) {
       erro("Digite o nome do cliente.");
-
       return;
     }
 
     if (!servicoEncaixe) {
       erro("Selecione um serviço.");
-
       return;
     }
 
     if (!horarioEncaixe) {
       erro("Selecione um horário.");
-
       return;
     }
 
@@ -413,7 +370,6 @@ function Dashboard() {
 
     if (!servico) {
       erro("Serviço inválido.");
-
       return;
     }
 
@@ -432,9 +388,7 @@ function Dashboard() {
 
       const telefoneLimpo = telefoneEncaixe.replace(/\D/g, "");
 
-      // ----------------------------------------
       // VERIFICA AGENDAMENTOS NOVAMENTE
-      // ----------------------------------------
 
       const { data: agendamentosDoDia, error } = await supabase
         .from("agendamentos")
@@ -444,12 +398,10 @@ function Dashboard() {
 
       if (error) {
         erro("Erro ao verificar disponibilidade.");
-
         return;
       }
 
       const inicioNovo = horarioParaMinutos(horarioEncaixe);
-
       const fimNovo = inicioNovo + duracao;
 
       const conflito = (agendamentosDoDia || []).some(
@@ -472,15 +424,11 @@ function Dashboard() {
 
       if (conflito) {
         erro("Esse horário acabou de ser ocupado.");
-
         await buscarHorariosDisponiveis();
-
         return;
       }
 
-      // ----------------------------------------
       // VERIFICA BLOQUEIOS NOVAMENTE
-      // ----------------------------------------
 
       const { data: bloqueios, error: erroBloqueios } = await supabase
         .from("dias_bloqueados")
@@ -489,7 +437,6 @@ function Dashboard() {
 
       if (erroBloqueios) {
         erro("Erro ao verificar bloqueios.");
-
         return;
       }
 
@@ -504,7 +451,6 @@ function Dashboard() {
           }
 
           const inicioBloqueio = horarioParaMinutos(bloqueio.hora_inicio);
-
           const fimBloqueio = horarioParaMinutos(bloqueio.hora_fim);
 
           return intervaloConflita(
@@ -518,48 +464,33 @@ function Dashboard() {
 
       if (bloqueioConflita) {
         erro("Esse horário está bloqueado.");
-
         await buscarHorariosDisponiveis();
-
         return;
       }
 
-      // ----------------------------------------
       // INSERE ENCAIXE
-      // ----------------------------------------
 
       const { error: erroInsercao } = await supabase
         .from("agendamentos")
         .insert({
           nome: nomeEncaixe.trim(),
-
           telefone: telefoneLimpo,
-
           servico: servico.nome,
-
           preco,
-
           horario: horarioEncaixe,
-
           data: dataSelecionada,
-
           duracao,
-
           status: "Pendente",
         });
 
       if (erroInsercao) {
         console.log(erroInsercao);
-
         erro("Erro ao criar encaixe.");
-
         return;
       }
 
       sucesso("Encaixe criado com sucesso!");
-
       fecharEncaixe();
-
       await buscarAgendamentos();
     } finally {
       setSalvandoEncaixe(false);
@@ -579,6 +510,7 @@ function Dashboard() {
   ).length;
 
   // Receita do dia selecionado
+
   const receita = agendamentos
     .filter((a) => a.status === "Concluído")
     .reduce((total, a) => total + Number(a.preco), 0);
@@ -589,19 +521,15 @@ function Dashboard() {
 
   function criarDataLocal(data: string) {
     const [ano, mes, dia] = data.split("-").map(Number);
-
     return new Date(ano, mes - 1, dia);
   }
 
   function inicioDaSemana(data: Date) {
     const resultado = new Date(data);
-
     const diaSemana = resultado.getDay();
-
     const diferenca = diaSemana === 0 ? -6 : 1 - diaSemana;
 
     resultado.setDate(resultado.getDate() + diferenca);
-
     resultado.setHours(0, 0, 0, 0);
 
     return resultado;
@@ -609,9 +537,7 @@ function Dashboard() {
 
   function fimDaSemana(data: Date) {
     const resultado = inicioDaSemana(data);
-
     resultado.setDate(resultado.getDate() + 6);
-
     resultado.setHours(23, 59, 59, 999);
 
     return resultado;
@@ -637,7 +563,6 @@ function Dashboard() {
     return agendamentosConcluidos
       .filter((agendamento) => {
         const data = criarDataLocal(agendamento.data);
-
         return data >= inicio && data <= fim;
       })
       .reduce((total, agendamento) => total + Number(agendamento.preco), 0);
@@ -684,7 +609,6 @@ function Dashboard() {
 
     if (error) {
       erro("Erro ao confirmar agendamento.");
-
       return;
     }
 
@@ -712,7 +636,6 @@ function Dashboard() {
 
     if (error) {
       erro("Erro ao cancelar.");
-
       return;
     }
 
@@ -728,7 +651,6 @@ function Dashboard() {
 
   async function logout() {
     await supabase.auth.signOut();
-
     navigate("/login");
   }
 
@@ -739,13 +661,9 @@ function Dashboard() {
   function enviarMensagem(agendamento: Agendamento) {
     enviarWhatsApp({
       nome: agendamento.nome,
-
       telefone: agendamento.telefone,
-
       servico: agendamento.servico,
-
       data: agendamento.data,
-
       horario: agendamento.horario,
     });
   }
@@ -758,9 +676,7 @@ function Dashboard() {
     <div className="dashboard">
       <NotificacaoAgendamento />
 
-      {/* ======================================
-          HEADER
-      ====================================== */}
+      {/* HEADER */}
 
       <div className="dashboard-header">
         <div className="top-buttons">
@@ -769,6 +685,13 @@ function Dashboard() {
             onClick={() => navigate("/dias-bloqueados")}
           >
             📅 Dias Bloqueados
+          </button>
+
+          <button
+            className="historico-btn"
+            onClick={() => navigate("/horarios-funcionamento")}
+          >
+            🕒 Horários de Funcionamento
           </button>
 
           <button
@@ -788,15 +711,9 @@ function Dashboard() {
         </div>
       </div>
 
-      {/* ======================================
-          TÍTULO
-      ====================================== */}
-
       <h1 className="dashboard-title">Painel do Barbeiro</h1>
 
-      {/* ======================================
-          SELETOR DE DATA
-      ====================================== */}
+      {/* SELETOR DE DATA */}
 
       <div className="seletor-data">
         <button type="button" onClick={() => mudarData(-1)}>
@@ -805,7 +722,6 @@ function Dashboard() {
 
         <div className="data-atual">
           <span>📅 Data selecionada</span>
-
           <strong>{formatarData(dataSelecionada)}</strong>
         </div>
 
@@ -814,9 +730,7 @@ function Dashboard() {
         </button>
       </div>
 
-      {/* ======================================
-          ESCOLHER DATA
-      ====================================== */}
+      {/* ESCOLHER DATA */}
 
       <div className="escolher-data">
         <label htmlFor="data">Escolher outra data:</label>
@@ -837,9 +751,7 @@ function Dashboard() {
         Agendamentos de {formatarData(dataSelecionada)}
       </p>
 
-      {/* ======================================
-          FORMULÁRIO DE ENCAIXE
-      ====================================== */}
+      {/* FORMULÁRIO DE ENCAIXE */}
 
       {mostrarEncaixe && (
         <div className="encaixe-container">
@@ -859,8 +771,6 @@ function Dashboard() {
             <p className="encaixe-data">📅 {formatarData(dataSelecionada)}</p>
 
             <div className="encaixe-grid">
-              {/* NOME */}
-
               <div className="campo-encaixe">
                 <label htmlFor="nomeEncaixe">Nome do cliente *</label>
 
@@ -872,8 +782,6 @@ function Dashboard() {
                   placeholder="Nome do cliente"
                 />
               </div>
-
-              {/* TELEFONE */}
 
               <div className="campo-encaixe">
                 <label htmlFor="telefoneEncaixe">Telefone</label>
@@ -887,8 +795,6 @@ function Dashboard() {
                 />
               </div>
 
-              {/* SERVIÇO */}
-
               <div className="campo-encaixe">
                 <label htmlFor="servicoEncaixe">Serviço *</label>
 
@@ -897,7 +803,6 @@ function Dashboard() {
                   value={servicoEncaixe}
                   onChange={(e) => {
                     setServicoEncaixe(e.target.value);
-
                     setHorarioEncaixe("");
                   }}
                 >
@@ -910,8 +815,6 @@ function Dashboard() {
                   ))}
                 </select>
               </div>
-
-              {/* HORÁRIO */}
 
               <div className="campo-encaixe">
                 <label htmlFor="horarioEncaixe">Horário *</label>
@@ -939,8 +842,6 @@ function Dashboard() {
               </div>
             </div>
 
-            {/* AÇÕES */}
-
             <div className="encaixe-actions">
               <button
                 type="button"
@@ -964,14 +865,11 @@ function Dashboard() {
         </div>
       )}
 
-      {/* ======================================
-          CARDS DO DIA
-      ====================================== */}
+      {/* CARDS DO DIA */}
 
       <div className="dashboard-cards">
         <div className="dashboard-card">
           <h3>👥 Clientes</h3>
-
           <span>{totalClientes}</span>
         </div>
 
@@ -988,20 +886,16 @@ function Dashboard() {
 
         <div className="dashboard-card">
           <h3>🟡 Pendentes</h3>
-
           <span>{pendentes}</span>
         </div>
 
         <div className="dashboard-card">
           <h3>🟢 Concluídos</h3>
-
           <span>{concluidos}</span>
         </div>
       </div>
 
-      {/* ======================================
-          FATURAMENTO
-      ====================================== */}
+      {/* FATURAMENTO */}
 
       <div className="financeiro-dashboard">
         <h2 className="financeiro-titulo">💰 Faturamento</h2>
@@ -1053,9 +947,7 @@ function Dashboard() {
         </div>
       </div>
 
-      {/* ======================================
-          AGENDAMENTOS
-      ====================================== */}
+      {/* AGENDAMENTOS */}
 
       <div className="appointments">
         {agendamentos.length === 0 ? (

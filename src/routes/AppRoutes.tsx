@@ -5,6 +5,7 @@ import Agendamento from "../pages/Cliente/Agendamento";
 
 import Login from "../pages/Admin/Login";
 import Dashboard from "../pages/Admin/Dashboard";
+import HorariosFuncionamento from "../pages/Admin/HorariosFuncionamento";
 
 import ProtectedRoute from "../components/ProtectedRoute";
 import Historico from "../pages/Admin/Historico";
@@ -18,6 +19,14 @@ function AppRoutes() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route
+          path="/horarios-funcionamento"
+          element={
+            <ProtectedRoute>
+              <HorariosFuncionamento />
+            </ProtectedRoute>
+          }
+        />
 
         <Route path="/agendamento" element={<Agendamento />} />
 

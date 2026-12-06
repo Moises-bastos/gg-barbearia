@@ -1,15 +1,10 @@
 import "./style.css";
-
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-
-import { horarios } from "../../../data/horarios";
 import { supabase } from "../../../lib/supabase";
 import { sucesso, erro, aviso } from "../../../utils/toast";
-
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-
 import { ptBR } from "date-fns/locale";
 import { format, parseISO } from "date-fns";
 
@@ -27,30 +22,27 @@ type AgendamentoExistente = {
   duracao: number | null;
 };
 
+type HorarioFuncionamento = {
+  dia_semana: number;
+  aberto: boolean;
+  hora_inicio: string | null;
+  hora_fim: string | null;
+  intervalo_ativo: boolean;
+  intervalo_inicio: string | null;
+  intervalo_fim: string | null;
+};
+
 function Agendamento() {
   const location = useLocation();
-
   const servico = location.state;
-
-  // ==========================================
-  // DATA DE HOJE
-  // ==========================================
 
   const dataHoje = format(new Date(), "yyyy-MM-dd");
 
-  // ==========================================
-  // ESTADOS
-  // ==========================================
-
   const [nome, setNome] = useState("");
   const [telefone, setTelefone] = useState("");
-
   const [lembrarDados, setLembrarDados] = useState(false);
-
   const [dataSelecionada, setDataSelecionada] = useState(dataHoje);
-
   const [horarioSelecionado, setHorarioSelecionado] = useState("");
-
   const [agendamentoConfirmado, setAgendamentoConfirmado] = useState(false);
 
   const [agendamentosExistentes, setAgendamentosExistentes] = useState<
@@ -59,22 +51,51 @@ function Agendamento() {
 
   const [bloqueios, setBloqueios] = useState<BloqueioHorario[]>([]);
 
+  const [horarioFuncionamento, setHorarioFuncionamento] =
+    useState<HorarioFuncionamento | null>(null);
+
+  const [carregandoHorario, setCarregandoHorario] = useState(true);
   const [dataBloqueada, setDataBloqueada] = useState(false);
-
   const [linkCancelamento, setLinkCancelamento] = useState("");
-
-  // ==========================================
-  // BUSCAR DADOS QUANDO A DATA MUDAR
-  // ==========================================
 
   useEffect(() => {
     buscarAgendamentos();
     buscarBloqueios();
   }, [dataSelecionada]);
 
-  // ==========================================
-  // CARREGAR DADOS SALVOS
-  // ==========================================
+  useEffect(() => {
+    let ativo = true;
+
+    async function buscarHorarioFuncionamento() {
+      setCarregandoHorario(true);
+
+      const diaSemana = parseISO(dataSelecionada).getDay();
+
+      const { data, error } = await supabase
+        .from("horarios_funcionamento")
+        .select("*")
+        .eq("dia_semana", diaSemana)
+        .maybeSingle();
+
+      if (!ativo) return;
+
+      if (error) {
+        console.error("Erro ao buscar horário de funcionamento:", error);
+        setHorarioFuncionamento(null);
+      } else {
+        setHorarioFuncionamento(data as HorarioFuncionamento | null);
+      }
+
+      setCarregandoHorario(false);
+      setHorarioSelecionado("");
+    }
+
+    buscarHorarioFuncionamento();
+
+    return () => {
+      ativo = false;
+    };
+  }, [dataSelecionada]);
 
   useEffect(() => {
     const dadosSalvos = localStorage.getItem("gg_cliente");
@@ -94,27 +115,15 @@ function Agendamento() {
     }
   }, []);
 
-  // ==========================================
-  // VERIFICA SERVIÇO
-  // ==========================================
-
   if (!servico) {
     return <h1>Nenhum serviço selecionado.</h1>;
   }
-
-  // ==========================================
-  // CONVERTER HORÁRIO PARA MINUTOS
-  // ==========================================
 
   function horarioParaMinutos(horario: string) {
     const [hora, minuto] = horario.split(":").map(Number);
 
     return hora * 60 + minuto;
   }
-
-  // ==========================================
-  // PEGAR DURAÇÃO DO SERVIÇO
-  // ==========================================
 
   function obterDuracaoServico(): number {
     const duracaoTexto = servico?.duracao;
@@ -127,10 +136,6 @@ function Agendamento() {
 
     return numero > 0 ? numero : 30;
   }
-
-  // ==========================================
-  // BUSCAR AGENDAMENTOS
-  // ==========================================
 
   async function buscarAgendamentos() {
     const { data, error } = await supabase
@@ -149,10 +154,6 @@ function Agendamento() {
 
     setAgendamentosExistentes((data as AgendamentoExistente[]) || []);
   }
-
-  // ==========================================
-  // BUSCAR BLOQUEIOS
-  // ==========================================
 
   async function buscarBloqueios() {
     const { data, error } = await supabase
@@ -182,22 +183,16 @@ function Agendamento() {
     setHorarioSelecionado("");
   }
 
-  // ==========================================
-  // VERIFICAR CONFLITO COM BLOQUEIO
-  // ==========================================
-
   function intervaloBloqueado(inicio: number, fim: number) {
     if (dataBloqueada) {
       return true;
     }
 
     return bloqueios.some((bloqueio) => {
-      // Dia inteiro
       if (bloqueio.hora_inicio === null && bloqueio.hora_fim === null) {
         return true;
       }
 
-      // Bloqueio inválido/incompleto
       if (!bloqueio.hora_inicio || !bloqueio.hora_fim) {
         return false;
       }
@@ -212,21 +207,10 @@ function Agendamento() {
     });
   }
 
-  // ==========================================
-  // VERIFICAR CONFLITO COM AGENDAMENTO
-  // ==========================================
-
   function intervaloOcupado(inicio: number, fim: number) {
     return agendamentosExistentes.some((agendamento) => {
       const inicioExistente = horarioParaMinutos(agendamento.horario);
 
-      /*
-          Agendamentos antigos podem não possuir
-          duração porque a coluna foi adicionada agora.
-
-          Nesse caso usamos 30 minutos como
-          compatibilidade.
-        */
       const duracaoExistente = agendamento.duracao || 30;
 
       const fimExistente = inicioExistente + duracaoExistente;
@@ -235,85 +219,95 @@ function Agendamento() {
     });
   }
 
-  // ==========================================
-  // DATA / HORÁRIO ATUAL
-  // ==========================================
-
   const agora = new Date();
-
-  const domingo = parseISO(dataSelecionada).getDay() === 0;
 
   const horarioAtual = agora.getHours() * 60 + agora.getMinutes();
 
   const diaSemana = parseISO(dataSelecionada).getDay();
 
-  // ==========================================
-  // HORÁRIO DE ALMOÇO
-  // ==========================================
+  const diaFechado = !horarioFuncionamento || !horarioFuncionamento.aberto;
 
-  /*
-    Segunda a sexta:
-    12:00 até 14:00
+  const inicioFuncionamento = horarioFuncionamento?.hora_inicio
+    ? horarioParaMinutos(horarioFuncionamento.hora_inicio.slice(0, 5))
+    : 0;
 
-    Sábado:
-    12:00 até 13:30
-  */
+  const fimFuncionamento = horarioFuncionamento?.hora_fim
+    ? horarioParaMinutos(horarioFuncionamento.hora_fim.slice(0, 5))
+    : 0;
 
-  const inicioAlmoco = 12 * 60;
+  const inicioAlmoco =
+    horarioFuncionamento?.intervalo_ativo &&
+    horarioFuncionamento.intervalo_inicio
+      ? horarioParaMinutos(horarioFuncionamento.intervalo_inicio.slice(0, 5))
+      : null;
 
-  const fimAlmoco = diaSemana === 6 ? 13 * 60 + 30 : 14 * 60;
-
-  // ==========================================
-  // HORÁRIO DE FUNCIONAMENTO
-  // ==========================================
-
-  const fimFuncionamento = 18 * 60 + 30;
-
-  // ==========================================
-  // DURAÇÃO DO SERVIÇO
-  // ==========================================
+  const fimAlmoco =
+    horarioFuncionamento?.intervalo_ativo && horarioFuncionamento.intervalo_fim
+      ? horarioParaMinutos(horarioFuncionamento.intervalo_fim.slice(0, 5))
+      : null;
 
   const duracaoServico = obterDuracaoServico();
 
-  // ==========================================
-  // VERIFICAR SE PASSA PELO ALMOÇO
-  // ==========================================
-
   function intervaloPassaPeloAlmoco(inicio: number, fim: number) {
+    if (inicioAlmoco === null || fimAlmoco === null) {
+      return false;
+    }
+
     return inicio < fimAlmoco && fim > inicioAlmoco;
   }
 
-  // ==========================================
-  // HORÁRIOS DISPONÍVEIS
-  // ==========================================
+  function gerarHorariosFuncionamento(): string[] {
+    if (
+      !horarioFuncionamento?.aberto ||
+      !horarioFuncionamento.hora_inicio ||
+      !horarioFuncionamento.hora_fim
+    ) {
+      return [];
+    }
 
-  const horariosDisponiveis = horarios.filter((horario) => {
+    const inicio = horarioParaMinutos(
+      horarioFuncionamento.hora_inicio.slice(0, 5),
+    );
+
+    const fim = horarioParaMinutos(horarioFuncionamento.hora_fim.slice(0, 5));
+
+    const resultado: string[] = [];
+
+    for (let minuto = inicio; minuto < fim; minuto += 5) {
+      const hora = String(Math.floor(minuto / 60)).padStart(2, "0");
+      const minutos = String(minuto % 60).padStart(2, "0");
+
+      resultado.push(`${hora}:${minutos}`);
+    }
+
+    return resultado;
+  }
+
+  const horariosDisponiveis = gerarHorariosFuncionamento().filter((horario) => {
     const inicio = horarioParaMinutos(horario);
 
     const fim = inicio + duracaoServico;
 
-    // Não pode passar do fechamento
+    if (inicio < inicioFuncionamento) {
+      return false;
+    }
+
     if (fim > fimFuncionamento) {
       return false;
     }
 
-    // Não pode entrar no almoço
     if (intervaloPassaPeloAlmoco(inicio, fim)) {
       return false;
     }
 
-    // Não pode entrar em bloqueio
     if (intervaloBloqueado(inicio, fim)) {
       return false;
     }
 
-    // Não pode bater com outro agendamento
     if (intervaloOcupado(inicio, fim)) {
       return false;
     }
 
-    // Se for hoje, o horário inicial
-    // precisa ser posterior ao atual
     if (dataSelecionada === dataHoje) {
       if (inicio <= horarioAtual) {
         return false;
@@ -322,10 +316,6 @@ function Agendamento() {
 
     return true;
   });
-
-  // ==========================================
-  // FORMATAR TELEFONE
-  // ==========================================
 
   function formatarTelefone(valor: string) {
     const numeros = valor.replace(/\D/g, "");
@@ -343,10 +333,6 @@ function Agendamento() {
       11,
     )}`;
   }
-
-  // ==========================================
-  // VALIDAR NOME
-  // ==========================================
 
   function validarNome(nome: string) {
     const nomeLimpo = nome.trim();
@@ -368,10 +354,6 @@ function Agendamento() {
     return null;
   }
 
-  // ==========================================
-  // CONFIRMAR AGENDAMENTO
-  // ==========================================
-
   async function confirmarAgendamento() {
     if (dataBloqueada) {
       aviso("Esta data está bloqueada pelo barbeiro.");
@@ -379,8 +361,14 @@ function Agendamento() {
       return;
     }
 
-    if (domingo) {
-      aviso("A GG Barbearia não funciona aos domingos.");
+    if (carregandoHorario) {
+      aviso("Aguarde o carregamento dos horários.");
+
+      return;
+    }
+
+    if (diaFechado) {
+      aviso("A GG Barbearia não funciona neste dia.");
 
       return;
     }
@@ -407,37 +395,67 @@ function Agendamento() {
       return;
     }
 
-    // ========================================
-    // VERIFICA DURAÇÃO NOVAMENTE
-    // ========================================
+    const { data: horarioAtualizado, error: erroHorario } = await supabase
+      .from("horarios_funcionamento")
+      .select("*")
+      .eq("dia_semana", diaSemana)
+      .maybeSingle();
 
-    const inicioSelecionado = horarioParaMinutos(horarioSelecionado);
-
-    const fimSelecionado = inicioSelecionado + duracaoServico;
-
-    if (fimSelecionado > fimFuncionamento) {
-      aviso("Esse serviço não cabe nesse horário.");
+    if (erroHorario || !horarioAtualizado || !horarioAtualizado.aberto) {
+      aviso(
+        "A barbearia não está atendendo neste dia ou não foi possível verificar os horários.",
+      );
 
       setHorarioSelecionado("");
 
       return;
     }
 
-    // ========================================
-    // VERIFICA ALMOÇO
-    // ========================================
+    const inicioConfigurado = horarioAtualizado.hora_inicio
+      ? horarioParaMinutos(horarioAtualizado.hora_inicio.slice(0, 5))
+      : 0;
 
-    if (intervaloPassaPeloAlmoco(inicioSelecionado, fimSelecionado)) {
+    const fimConfigurado = horarioAtualizado.hora_fim
+      ? horarioParaMinutos(horarioAtualizado.hora_fim.slice(0, 5))
+      : 0;
+
+    const inicioAlmocoConfigurado =
+      horarioAtualizado.intervalo_ativo && horarioAtualizado.intervalo_inicio
+        ? horarioParaMinutos(horarioAtualizado.intervalo_inicio.slice(0, 5))
+        : null;
+
+    const fimAlmocoConfigurado =
+      horarioAtualizado.intervalo_ativo && horarioAtualizado.intervalo_fim
+        ? horarioParaMinutos(horarioAtualizado.intervalo_fim.slice(0, 5))
+        : null;
+
+    const inicioSelecionado = horarioParaMinutos(horarioSelecionado);
+
+    const fimSelecionado = inicioSelecionado + duracaoServico;
+
+    if (
+      inicioSelecionado < inicioConfigurado ||
+      fimSelecionado > fimConfigurado
+    ) {
+      aviso("Esse serviço não cabe no horário de funcionamento.");
+
+      setHorarioSelecionado("");
+
+      return;
+    }
+
+    if (
+      inicioAlmocoConfigurado !== null &&
+      fimAlmocoConfigurado !== null &&
+      inicioSelecionado < fimAlmocoConfigurado &&
+      fimSelecionado > inicioAlmocoConfigurado
+    ) {
       aviso("Esse serviço passa pelo horário de almoço.");
 
       setHorarioSelecionado("");
 
       return;
     }
-
-    // ========================================
-    // VERIFICA BLOQUEIOS ATUALIZADOS
-    // ========================================
 
     const { data: bloqueiosAtualizados } = await supabase
       .from("dias_bloqueados")
@@ -461,10 +479,6 @@ function Agendamento() {
 
       return;
     }
-
-    // ========================================
-    // VERIFICA BLOQUEIO DO INTERVALO
-    // ========================================
 
     const bloqueioNoIntervalo = bloqueiosAtuais.some((bloqueio) => {
       if (bloqueio.hora_inicio === null && bloqueio.hora_fim === null) {
@@ -493,10 +507,6 @@ function Agendamento() {
 
       return;
     }
-
-    // ========================================
-    // VERIFICA AGENDAMENTOS ATUALIZADOS
-    // ========================================
 
     const { data: agendamentosAtualizados } = await supabase
       .from("agendamentos")
@@ -532,28 +542,17 @@ function Agendamento() {
       return;
     }
 
-    // ========================================
-    // CRIA AGENDAMENTO
-    // ========================================
-
     const { data: novoAgendamento, error: insertError } = await supabase
       .from("agendamentos")
       .insert([
         {
           nome: nome.trim(),
-
           telefone: telefoneLimpo,
-
           servico: servico.nome,
-
           preco: Number(servico.preco.replace("R$", "").replace(",", ".")),
-
           duracao: duracaoServico,
-
           horario: horarioSelecionado,
-
           data: dataSelecionada,
-
           status: "Pendente",
         },
       ])
@@ -574,24 +573,15 @@ function Agendamento() {
       return;
     }
 
-    // ========================================
-    // LINK DE CANCELAMENTO
-    // ========================================
-
     const link = `${window.location.origin}/cancelar-agendamento?id=${novoAgendamento.id}`;
 
     setLinkCancelamento(link);
-
-    // ========================================
-    // SALVAR DADOS DO CLIENTE
-    // ========================================
 
     if (lembrarDados) {
       localStorage.setItem(
         "gg_cliente",
         JSON.stringify({
           nome: nome.trim(),
-
           telefone: telefone,
         }),
       );
@@ -599,26 +589,15 @@ function Agendamento() {
       localStorage.removeItem("gg_cliente");
     }
 
-    // ========================================
-    // SUCESSO
-    // ========================================
-
     sucesso("Agendamento realizado com sucesso!");
 
     setAgendamentoConfirmado(true);
-
-    // Mantemos data e horário
-    // porque eles aparecem na tela de sucesso.
 
     setNome("");
     setTelefone("");
 
     await buscarAgendamentos();
   }
-
-  // ==========================================
-  // NOVO AGENDAMENTO
-  // ==========================================
 
   function novoAgendamento() {
     setAgendamentoConfirmado(false);
@@ -630,18 +609,12 @@ function Agendamento() {
     setHorarioSelecionado("");
   }
 
-  // ==========================================
-  // TELA
-  // ==========================================
-
   return (
     <div className="agendamento">
       <div className="agendamento-card">
         {!agendamentoConfirmado ? (
           <>
             <h1>Agendamento</h1>
-
-            {/* SERVIÇO */}
 
             <div className="info-servico">
               <h2>{servico.nome}</h2>
@@ -650,8 +623,6 @@ function Agendamento() {
 
               <p>Duração: {servico.duracao}</p>
             </div>
-
-            {/* NOME */}
 
             <div className="input-group">
               <label>Nome</label>
@@ -669,8 +640,6 @@ function Agendamento() {
               />
             </div>
 
-            {/* TELEFONE */}
-
             <div className="input-group">
               <label>Telefone</label>
 
@@ -683,8 +652,6 @@ function Agendamento() {
               />
             </div>
 
-            {/* LEMBRAR DADOS */}
-
             <label className="lembrar-dados">
               <input
                 type="checkbox"
@@ -694,8 +661,6 @@ function Agendamento() {
 
               <span>Lembrar meus dados neste aparelho</span>
             </label>
-
-            {/* DATA */}
 
             <div className="input-group">
               <label>Data</label>
@@ -717,17 +682,18 @@ function Agendamento() {
                 locale={ptBR}
                 dateFormat="dd/MM/yyyy"
                 placeholderText={"Selecione uma data"}
-                filterDate={(date) => date.getDay() !== 0}
               />
             </div>
 
-            {/* HORÁRIOS */}
-
             <h3>Escolha um horário</h3>
 
-            {domingo ? (
+            {carregandoHorario ? (
               <p className="sem-horarios">
-                A GG Barbearia não funciona aos domingos.
+                Carregando horários de funcionamento...
+              </p>
+            ) : diaFechado ? (
+              <p className="sem-horarios">
+                A GG Barbearia não funciona neste dia.
               </p>
             ) : dataBloqueada ? (
               <p className="sem-horarios">
@@ -756,21 +722,20 @@ function Agendamento() {
               </div>
             )}
 
-            {/* CONFIRMAR */}
-
             <button
               className="botao-confirmar"
               onClick={confirmarAgendamento}
-              disabled={domingo || dataBloqueada || !horarioSelecionado}
+              disabled={
+                carregandoHorario ||
+                diaFechado ||
+                dataBloqueada ||
+                !horarioSelecionado
+              }
             >
               Confirmar Agendamento
             </button>
           </>
         ) : (
-          /* ===================================
-             TELA DE SUCESSO
-             =================================== */
-
           <div className="sucesso-agendamento">
             <div className="check-animado">
               <div className="check-circulo">
