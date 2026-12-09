@@ -1,70 +1,86 @@
 .navbar {
-    height: 90px;
+  height: 90px;
+  background-color: #1e1f1a;
 
-    background-color: #1E1F1A;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  padding: 0 80px;
 
-    padding: 0 80px;
+  /* Detalhe natalino */
+  border-bottom: 2px solid #a52a2a;
+  box-shadow: 0 3px 12px rgba(165, 42, 42, 0.18);
 }
 
 .logo {
-    height: 70px;
+  height: 70px;
 }
 
 .menu {
-    display: flex;
-    gap: 40px;
-
-    list-style: none;
+  display: flex;
+  gap: 40px;
+  list-style: none;
 }
 
-.menu li{
-    list-style:none;
-    cursor:pointer;
-    color:white;
-    font-weight:600;
-    transition:.3s;
-    position:relative;
+.menu li {
+  list-style: none;
+  cursor: pointer;
+  color: white;
+  font-weight: 600;
+  transition: 0.3s;
+  position: relative;
 }
 
-.menu li::after{
-    content:"";
-    position:absolute;
-    left:0;
-    bottom:-6px;
-    width:0;
-    height:2px;
-    background:#E6D2B5;
-    transition:.3s;
+.menu li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 0;
+  height: 2px;
+  background: #c9a44c;
+  transition: 0.3s;
 }
 
-.menu li:hover{
-    color:#E6D2B5;
+.menu li:hover {
+  color: #c9a44c;
 }
 
-.menu li:hover::after{
-    width:100%;
+.menu li:hover::after {
+  width: 100%;
+}
+
+/* Pequeno detalhe natalino */
+.navbar::after {
+  content: "✦";
+  color: #c9a44c;
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  font-size: 14px;
+  opacity: 0.7;
+  pointer-events: none;
 }
 
 @media (max-width: 768px) {
-
-  .navbar{
+  .navbar {
     padding: 10px 20px;
   }
 
-  .logo{
+  .logo {
     height: 60px;
   }
 
-  .menu{
+  .menu {
     gap: 18px;
   }
 
-  .menu li{
+  .menu li {
     font-size: 14px;
   }
 
+  .navbar::after {
+    display: none;
+  }
 }

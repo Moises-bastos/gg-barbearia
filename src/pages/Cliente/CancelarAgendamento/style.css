@@ -5,11 +5,26 @@
 .cancelar-agendamento {
   min-height: 100vh;
   width: 100%;
+
   display: flex;
   justify-content: center;
   align-items: flex-start;
+
   padding: 50px 20px;
-  background: #171614;
+
+  background:
+    radial-gradient(
+      ellipse at 10% 10%,
+      rgba(165, 42, 42, 0.12),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 90% 90%,
+      rgba(24, 75, 48, 0.16),
+      transparent 45%
+    ),
+    #171614;
+
   color: #fff;
   box-sizing: border-box;
 }
@@ -17,18 +32,24 @@
 .cancelar-card {
   width: 100%;
   max-width: 700px;
-  background: #26241f;
-  border: 1px solid #3a3730;
+
+  background: #22251f;
+  border: 1px solid rgba(201, 164, 76, 0.3);
   border-radius: 16px;
+
   padding: 35px;
-  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+
+  box-shadow:
+    0 10px 35px rgba(0, 0, 0, 0.35),
+    0 0 18px rgba(201, 164, 76, 0.05);
+
   box-sizing: border-box;
 }
 
 .cancelar-card h1 {
   margin: 0 0 10px;
   text-align: center;
-  color: #e6d2b5;
+  color: #c9a44c;
   font-size: 30px;
 }
 
@@ -59,13 +80,17 @@
 .input-group input {
   width: 100%;
   padding: 14px 15px;
+
   border: 1px solid #4a463d;
   border-radius: 8px;
+
   background: #1d1c19;
   color: #fff;
+
   font-size: 16px;
   outline: none;
   box-sizing: border-box;
+
   transition: 0.2s;
 }
 
@@ -74,8 +99,8 @@
 }
 
 .input-group input:focus {
-  border-color: #e6d2b5;
-  box-shadow: 0 0 0 2px rgba(230, 210, 181, 0.08);
+  border-color: #c9a44c;
+  box-shadow: 0 0 0 2px rgba(201, 164, 76, 0.12);
 }
 
 /* =========================================
@@ -85,18 +110,22 @@
 .botao-buscar {
   width: 100%;
   padding: 14px;
-  border: none;
+
+  border: 1px solid #c9a44c;
   border-radius: 8px;
-  background: #e6d2b5;
-  color: #26241f;
+
+  background: #24613b;
+  color: #fff;
+
   font-size: 16px;
   font-weight: 700;
+
   cursor: pointer;
   transition: 0.2s;
 }
 
 .botao-buscar:hover {
-  background: #d6c09e;
+  background: #30794c;
   transform: translateY(-1px);
 }
 
@@ -113,10 +142,13 @@
 .sem-agendamentos {
   margin-top: 30px;
   padding: 20px;
+
   text-align: center;
   border-radius: 10px;
+
   background: #1d1c19;
-  border: 1px solid #3a3730;
+  border: 1px solid rgba(201, 164, 76, 0.2);
+
   color: #aaa59b;
 }
 
@@ -131,7 +163,7 @@
 .proximos-cliente h2,
 .historico-cliente h2 {
   margin-bottom: 20px;
-  color: #e6d2b5;
+  color: #c9a44c;
   font-size: 21px;
 }
 
@@ -142,19 +174,22 @@
 .agendamento-cliente-card {
   margin-bottom: 18px;
   padding: 22px;
-  background: #1d1c19;
-  border: 1px solid #3a3730;
+
+  background: #1d211c;
+  border: 1px solid rgba(201, 164, 76, 0.2);
+  border-left: 3px solid #24613b;
+
   border-radius: 12px;
   transition: 0.2s;
 }
 
 .agendamento-cliente-card:hover {
-  border-color: #5a5449;
+  border-color: #c9a44c;
 }
 
 .agendamento-cliente-card h3 {
   margin: 0 0 15px;
-  color: #fff;
+  color: #e6d2b5;
   font-size: 19px;
 }
 
@@ -173,7 +208,7 @@
 }
 
 .status-cliente.pendente {
-  color: #e6d2b5;
+  color: #c9a44c;
 }
 
 .status-cliente.confirmado {
@@ -188,18 +223,22 @@
   margin-top: 15px;
   width: 100%;
   padding: 11px;
-  border: 1px solid #8f3939;
+
+  border: 1px solid #a52a2a;
   border-radius: 7px;
+
   background: transparent;
-  color: #ff6b6b;
+  color: #ff7777;
+
   font-size: 15px;
   font-weight: 700;
+
   cursor: pointer;
   transition: 0.2s;
 }
 
 .botao-cancelar:hover {
-  background: #8f3939;
+  background: #8f2525;
   color: #fff;
 }
 
@@ -219,8 +258,10 @@
 .historico-card {
   margin-bottom: 15px;
   padding: 20px;
+
   background: #1d1c19;
-  border: 1px solid #3a3730;
+  border: 1px solid rgba(201, 164, 76, 0.15);
+
   border-radius: 12px;
   opacity: 0.9;
 }
@@ -275,5 +316,17 @@
   .agendamento-cliente-card,
   .historico-card {
     padding: 18px;
+  }
+}
+
+/* =========================================
+   ACESSIBILIDADE
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .botao-buscar,
+  .botao-cancelar,
+  .agendamento-cliente-card {
+    transition: none;
   }
 }

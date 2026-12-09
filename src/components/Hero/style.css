@@ -3,9 +3,20 @@
   isolation: isolate;
   overflow: hidden;
 
-  background-color: #1e1f1a;
-  color: #f2e6d5;
+  background:
+    radial-gradient(
+      ellipse at 15% 20%,
+      rgba(165, 42, 42, 0.16),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 85% 80%,
+      rgba(24, 75, 48, 0.25),
+      transparent 45%
+    ),
+    #1e1f1a;
 
+  color: #f2e6d5;
   min-height: 80vh;
 
   display: flex;
@@ -14,8 +25,37 @@
   align-items: center;
 
   gap: 20px;
-
   text-align: center;
+}
+
+/* BRILHOS NATALINOS */
+
+.hero::before {
+  content: "✦  ❄  ✧  ❄  ✦";
+  position: absolute;
+  top: 12%;
+  left: 0;
+  width: 100%;
+
+  color: #c9a44c;
+  font-size: 20px;
+  letter-spacing: 35px;
+  opacity: 0.55;
+
+  pointer-events: none;
+  animation: brilho-natal 4s ease-in-out infinite alternate;
+}
+
+@keyframes brilho-natal {
+  from {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0.7;
+    transform: translateY(8px);
+  }
 }
 
 /* TESOURA GIRANDO */
@@ -30,7 +70,6 @@
   width: clamp(280px, 38vw, 440px);
 
   color: #d9c2a3;
-
   opacity: 0.2;
   pointer-events: none;
 
@@ -60,8 +99,8 @@
 .hero h1 {
   position: relative;
   z-index: 1;
-
   font-size: 64px;
+  text-shadow: 0 2px 15px rgba(201, 164, 76, 0.15);
 }
 
 /* DESCRIÇÃO */
@@ -69,7 +108,6 @@
 .hero p {
   position: relative;
   z-index: 1;
-
   font-size: 22px;
 }
 
@@ -82,26 +120,30 @@
   background-color: #d9c2a3;
   color: #1e1f1a;
 
-  border: none;
-
+  border: 1px solid #c9a44c;
   padding: 15px 35px;
-
   border-radius: 8px;
 
   cursor: pointer;
-
   font-size: 18px;
+  font-weight: 600;
 
   transition: 0.3s;
 }
 
 .hero button:hover {
   transform: scale(1.05);
+  background-color: #c9a44c;
 }
 
 /* CELULAR */
 
 @media (max-width: 600px) {
+  .hero {
+    min-height: 75vh;
+    padding: 40px 15px;
+  }
+
   .hero h1 {
     font-size: 42px;
   }
@@ -115,12 +157,18 @@
     width: 280px;
     opacity: 0.15;
   }
+
+  .hero::before {
+    font-size: 14px;
+    letter-spacing: 15px;
+  }
 }
 
 /* ACESSIBILIDADE */
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-scissors svg {
+  .hero-scissors svg,
+  .hero::before {
     animation: none;
   }
 }

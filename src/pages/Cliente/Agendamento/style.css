@@ -4,7 +4,20 @@
 
 .agendamento {
   min-height: 100vh;
-  background: #26241f;
+
+  background:
+    radial-gradient(
+      ellipse at 10% 15%,
+      rgba(165, 42, 42, 0.12),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 90% 85%,
+      rgba(24, 75, 48, 0.18),
+      transparent 45%
+    ),
+    #26241f;
+
   display: flex;
   justify-content: center;
   align-items: center;
@@ -14,14 +27,21 @@
 .agendamento-card {
   width: 100%;
   max-width: 550px;
-  background: #1d1d1d;
+
+  background: linear-gradient(145deg, #20251f, #1d1d1d);
+
   padding: 40px;
   border-radius: 12px;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+
+  border: 1px solid rgba(201, 164, 76, 0.3);
+
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.35),
+    0 0 20px rgba(201, 164, 76, 0.05);
 }
 
 .agendamento-card h1 {
-  color: #e6d2b5;
+  color: #c9a44c;
   text-align: center;
   margin-bottom: 30px;
 }
@@ -31,14 +51,15 @@
 ========================================== */
 
 .info-servico {
-  background: #2b2b2b;
+  background: #292d27;
   padding: 20px;
   border-radius: 8px;
   margin-bottom: 30px;
+  border-left: 3px solid #a52a2a;
 }
 
 .info-servico h2 {
-  color: white;
+  color: #e6d2b5;
   margin-bottom: 10px;
 }
 
@@ -65,14 +86,17 @@
 .input-group input {
   width: 100%;
   padding: 12px;
-  border: none;
+  border: 1px solid #444;
   border-radius: 8px;
   outline: none;
   box-sizing: border-box;
+  background: #292929;
+  color: white;
 }
 
 .input-group input:focus {
-  box-shadow: 0 0 0 2px #e6d2b5;
+  border-color: #c9a44c;
+  box-shadow: 0 0 0 2px rgba(201, 164, 76, 0.2);
 }
 
 /* ==========================================
@@ -88,11 +112,12 @@
 
 .horario {
   padding: 12px;
-  border: none;
+  border: 1px solid #444;
   border-radius: 8px;
   cursor: pointer;
-  background: #333;
+  background: #292d27;
   color: white;
+
   transition:
     transform 0.2s ease,
     background 0.2s ease,
@@ -101,21 +126,23 @@
 
 .horario:hover {
   transform: translateY(-2px);
-  background: #444;
+  background: #354438;
+  border-color: #c9a44c;
 }
 
 .horario.ativo {
-  background: #e6d2b5;
-  color: black;
-  box-shadow: 0 0 0 2px #e6d2b5;
+  background: #8f2525;
+  color: white;
+  border-color: #c9a44c;
+  box-shadow: 0 0 0 2px rgba(201, 164, 76, 0.25);
 }
 
 .sem-horarios {
-  color: #e6d2b5;
+  color: #c9a44c;
 }
 
 h3 {
-  color: #e6d2b5;
+  color: #c9a44c;
 }
 
 /* ==========================================
@@ -125,7 +152,7 @@ h3 {
 .input-group input[type="date"] {
   width: 100%;
   padding: 12px;
-  border: none;
+  border: 1px solid #444;
   border-radius: 8px;
   font-size: 16px;
 }
@@ -138,10 +165,13 @@ h3 {
   width: 100%;
   margin-top: 30px;
   padding: 14px;
-  border: none;
+
+  border: 1px solid #c9a44c;
   border-radius: 8px;
-  background: #e6d2b5;
-  color: black;
+
+  background: #8f2525;
+  color: white;
+
   font-size: 16px;
   cursor: pointer;
   font-weight: bold;
@@ -154,7 +184,8 @@ h3 {
 
 .botao-confirmar:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(230, 210, 181, 0.2);
+  background: #a52a2a;
+  box-shadow: 0 8px 20px rgba(165, 42, 42, 0.25);
 }
 
 .botao-confirmar:active:not(:disabled) {
@@ -163,6 +194,7 @@ h3 {
 
 .botao-confirmar:disabled {
   background: #777;
+  border-color: #777;
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -191,7 +223,7 @@ h3 {
 .sucesso-agendamento h1 {
   margin-top: 20px;
   margin-bottom: 10px;
-  color: #e6d2b5;
+  color: #c9a44c;
   font-size: 30px;
 }
 
@@ -216,14 +248,13 @@ h3 {
   height: 90px;
   border-radius: 50%;
 
-  background: #e6d2b5;
+  background: #24613b;
 
   display: flex;
   justify-content: center;
   align-items: center;
 
-  box-shadow:
-    0 0 0 0 rgba(230, 210, 181, 0.45);
+  box-shadow: 0 0 0 0 rgba(36, 97, 59, 0.45);
 
   animation:
     aparecerCirculo 0.5s ease forwards,
@@ -231,16 +262,14 @@ h3 {
 }
 
 .check-circulo span {
-  color: #1d1d1d;
+  color: white;
   font-size: 55px;
   font-weight: bold;
 
   opacity: 0;
-
   transform: scale(0.3);
 
-  animation:
-    aparecerCheck 0.35s ease 0.35s forwards;
+  animation: aparecerCheck 0.35s ease 0.35s forwards;
 }
 
 @keyframes aparecerCirculo {
@@ -277,13 +306,11 @@ h3 {
 
 @keyframes pulsarCirculo {
   0% {
-    box-shadow:
-      0 0 0 0 rgba(230, 210, 181, 0.45);
+    box-shadow: 0 0 0 0 rgba(36, 97, 59, 0.45);
   }
 
   100% {
-    box-shadow:
-      0 0 0 25px rgba(230, 210, 181, 0);
+    box-shadow: 0 0 0 25px rgba(36, 97, 59, 0);
   }
 }
 
@@ -292,15 +319,15 @@ h3 {
 ========================================== */
 
 .resumo-agendamento {
-  background: #2b2b2b;
+  background: #292d27;
+  border: 1px solid rgba(201, 164, 76, 0.2);
   border-radius: 12px;
   padding: 20px;
   margin: 25px 0;
 
   text-align: left;
 
-  animation:
-    aparecerResumo 0.5s ease 0.3s both;
+  animation: aparecerResumo 0.5s ease 0.3s both;
 }
 
 @keyframes aparecerResumo {
@@ -334,7 +361,7 @@ h3 {
 }
 
 .resumo-item strong {
-  color: white;
+  color: #e6d2b5;
 }
 
 /* ==========================================
@@ -345,12 +372,12 @@ h3 {
   margin-top: 20px;
   padding: 18px;
 
-  background: #242424;
+  background: #292d27;
+  border-left: 3px solid #24613b;
 
   border-radius: 10px;
 
-  animation:
-    aparecerResumo 0.5s ease 0.5s both;
+  animation: aparecerResumo 0.5s ease 0.5s both;
 }
 
 .cancelamento-sucesso p {
@@ -359,7 +386,7 @@ h3 {
 }
 
 .cancelamento-sucesso a {
-  color: #e6d2b5;
+  color: #c9a44c;
   font-weight: bold;
   text-decoration: none;
 }
@@ -374,21 +401,16 @@ h3 {
 
 .botao-novo-agendamento {
   width: 100%;
-
   margin-top: 20px;
-
   padding: 13px;
 
-  border: 1px solid #e6d2b5;
-
+  border: 1px solid #c9a44c;
   border-radius: 8px;
 
   background: transparent;
-
-  color: #e6d2b5;
+  color: #c9a44c;
 
   font-size: 15px;
-
   font-weight: bold;
 
   cursor: pointer;
@@ -400,8 +422,8 @@ h3 {
 }
 
 .botao-novo-agendamento:hover {
-  background: #e6d2b5;
-  color: #1d1d1d;
+  background: #24613b;
+  color: white;
   transform: translateY(-2px);
 }
 
@@ -420,7 +442,7 @@ h3 {
   width: 16px;
   height: 16px;
   cursor: pointer;
-  accent-color: #E6D2B5;
+  accent-color: #c9a44c;
 }
 
 .lembrar-dados span {
@@ -432,7 +454,6 @@ h3 {
 ========================================== */
 
 @media (max-width: 600px) {
-
   .agendamento {
     padding: 20px;
   }
@@ -453,5 +474,25 @@ h3 {
     flex-direction: column;
     align-items: flex-start;
     gap: 5px;
+  }
+}
+
+/* ==========================================
+   ACESSIBILIDADE
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .sucesso-agendamento,
+  .check-circulo,
+  .check-circulo span,
+  .resumo-agendamento,
+  .cancelamento-sucesso {
+    animation: none;
+  }
+
+  .horario,
+  .botao-confirmar,
+  .botao-novo-agendamento {
+    transition: none;
   }
 }

@@ -5,7 +5,19 @@
 
   width: 100%;
   padding: 90px 8%;
-  background: #26241f;
+
+  background:
+    radial-gradient(
+      ellipse at 10% 20%,
+      rgba(165, 42, 42, 0.1),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 90% 80%,
+      rgba(24, 75, 48, 0.13),
+      transparent 40%
+    ),
+    #26241f;
 }
 
 /* TESOURA GIRANDO AO FUNDO */
@@ -80,18 +92,25 @@
 /* CARDS */
 
 .card {
-  background: #1d1d1d;
+  position: relative;
+
+  background: linear-gradient(145deg, #20251f, #1d1d1d);
   border-radius: 12px;
   padding: 30px;
+
   transition: 0.3s;
   cursor: pointer;
-  border: 1px solid transparent;
+
+  border: 1px solid rgba(201, 164, 76, 0.25);
 }
 
 .card:hover {
   transform: translateY(-8px);
-  border-color: #e6d2b5;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  border-color: #c9a44c;
+
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.3),
+    0 0 15px rgba(201, 164, 76, 0.1);
 }
 
 .card h3 {
@@ -107,25 +126,33 @@
 
 .card strong {
   display: block;
-  color: #fff;
+  color: #c9a44c;
   font-size: 22px;
   margin-bottom: 20px;
 }
 
+/* BOTÃO */
+
 .card button {
   width: 100%;
   padding: 12px;
-  border: none;
+
+  border: 1px solid #a52a2a;
   border-radius: 8px;
+
   cursor: pointer;
-  background: #e6d2b5;
-  color: #111;
+
+  background: #8f2525;
+  color: #fff;
+
   font-weight: bold;
   transition: 0.3s;
 }
 
 .card button:hover {
-  background: #d8bc97;
+  background: #a52a2a;
+  border-color: #c9a44c;
+  transform: scale(1.02);
 }
 
 /* ACESSIBILIDADE */
@@ -135,7 +162,8 @@
     animation: none;
   }
 
-  .card {
+  .card,
+  .card button {
     transition: none;
   }
 }
